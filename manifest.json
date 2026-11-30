@@ -1,0 +1,78 @@
+{
+  "id": "vnite-plugin-smooth-scroll",
+  "name": "流畅滚动与液态玻璃优化 (Smooth Scroll & Liquid Glass)",
+  "version": "1.0.0",
+  "description": "消除 Vnite 海报墙与游戏库滚动卡顿的 GPU 合成分层优化插件：禁用卡片加载期 40px backdrop-blur 遮罩、将全屏背景模糊卸载到静态合成层、在滚动期间暂停悬浮弹簧重绘，并提供滚动安全的液态玻璃卡片外观。",
+  "author": "sgsjsgzy-commits",
+  "license": "MIT",
+  "homepage": "https://github.com/sgsjsgzy-commits/vnite-plugin-smooth-scroll",
+  "repo": {
+    "owner": "sgsjsgzy-commits",
+    "name": "vnite-plugin-smooth-scroll"
+  },
+  "vniteVersion": "^4.0.0",
+  "main": "index.cjs",
+  "category": "common",
+  "keywords": [
+    "vnite-plugin",
+    "common",
+    "performance",
+    "smooth-scroll",
+    "liquid-glass",
+    "gpu",
+    "optimization",
+    "css"
+  ],
+  "configuration": [
+    {
+      "id": "enableGpuScrollPipeline",
+      "title": "启用 GPU 零实时模糊滚动管线",
+      "description": "移除每张海报加载时的 40px backdrop-blur-2xl 遮罩，将全屏背景模糊卸载至静态背景层，并提升滚动视口与虚拟列表行的 GPU 合成隔离。",
+      "type": "boolean",
+      "default": true,
+      "controlOptions": {
+        "controlType": "switch"
+      }
+    },
+    {
+      "id": "suppressHoverWhileScrolling",
+      "title": "滚动时暂停封面悬浮动画",
+      "description": "使用滚轮或惯性滚动期间临时屏蔽游戏卡片悬浮触发，防止 @react-spring 放大动画与命中测试导致掉帧；停止滚动约 160ms 后自动恢复。",
+      "type": "boolean",
+      "default": true,
+      "controlOptions": {
+        "controlType": "switch"
+      }
+    },
+    {
+      "id": "enableLiquidGlassTheme",
+      "title": "启用滚动安全液态玻璃视觉",
+      "description": "为可滚动卡片提供半透明玻璃质感与高光描边（不启用实时 backdrop-filter），同时为静态弹窗和右键菜单保留真实毛玻璃模糊。",
+      "type": "boolean",
+      "default": true,
+      "controlOptions": {
+        "controlType": "switch"
+      }
+    },
+    {
+      "id": "optimizeAppearanceConfig",
+      "title": "自动调优外观高耗参数",
+      "description": "激活插件时通过 ConfigDB 自动关闭滚动条模糊 (scrollbar.blur = 0)，并将深/浅色模式玻璃模糊上限限制在 16 以内。",
+      "type": "boolean",
+      "default": true,
+      "controlOptions": {
+        "controlType": "switch"
+      }
+    },
+    {
+      "id": "disableAutoScan",
+      "title": "禁用后台定时自动扫描",
+      "description": "可选：将 game.scanner.interval 设为 0，避免后台周期性扫描游戏目录引发意外卡顿或界面刷新。",
+      "type": "boolean",
+      "default": false,
+      "controlOptions": {
+        "controlType": "switch"
+      }
+    }
+  ]
+}

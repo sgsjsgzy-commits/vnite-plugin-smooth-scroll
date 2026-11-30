@@ -1,0 +1,123 @@
+/* Vnite Smooth Scroll & Liquid Glass Optimizer
+ * Eliminates live per-frame backdrop-filter recomposition during virtualized grid scrolling
+ * while preserving static-layer refractive Liquid Glass aesthetics.
+ */
+
+:root[data-vso-gpu="1"] .backdrop-blur-2xl {
+  display: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Offload fullscreen <Light> backdrop-filter onto the underlying static background image */
+:root[data-vso-gpu="1"] div.pointer-events-none.-z-10 > div.z-10 {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+:root[data-vso-gpu="1"] div.pointer-events-none.-z-10 > div.z-10 + div.relative.w-full.h-full {
+  filter: blur(var(--glass-blur, 16px)) saturate(130%);
+  transform: scale(1.06) translateZ(0);
+  will-change: transform;
+}
+
+/* Promote scroll viewports to dedicated GPU compositor layers */
+:root[data-vso-gpu="1"] [data-slot="scroll-area-viewport"] {
+  overscroll-behavior: contain;
+  transform: translateZ(0);
+  will-change: scroll-position;
+  backface-visibility: hidden;
+}
+
+:root[data-vso-gpu="1"] [data-slot="scroll-area-thumb"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Isolate virtualized rows & poster cards to avoid scroll-time layout/paint churn */
+:root[data-vso-gpu="1"] [data-slot="scroll-area-viewport"] div.w-full.relative > div.absolute.left-0.top-0.w-full {
+  contain: layout style;
+  will-change: transform;
+}
+
+:root[data-vso-gpu="1"] [data-slot="scroll-area-viewport"] .rounded-lg.shadow-md {
+  contain: layout style paint;
+  transition-property: box-shadow, border-color !important;
+  transition-duration: 120ms !important;
+}
+
+:root[data-vso-gpu="1"] [data-slot="scroll-area-viewport"] .group > .transition-opacity.duration-300 {
+  transition-duration: 120ms !important;
+}
+
+:root[data-vso-gpu="1"] [data-slot="scroll-area-viewport"] img[src^="attachment://game/"] {
+  box-shadow: none !important;
+  transform: translateZ(0);
+}
+
+:root[data-vso-gpu="1"] [data-slot="scroll-area-viewport"] .blur-\[24px\] {
+  filter: blur(14px) !important;
+  transform: translateZ(0);
+}
+
+/* Pause hover hit-testing & @react-spring HoverCardAnimation while wheel/scroll is active */
+:root[data-vso-hover-guard="1"].vso-scrolling [data-slot="scroll-area-viewport"] .group {
+  pointer-events: none !important;
+}
+
+/* Scroll-safe Liquid Glass visual preset */
+:root[data-vso-glass="1"] {
+  --lg-edge: rgba(255, 255, 255, 0.72);
+  --lg-rim: rgba(255, 255, 255, 0.42);
+  --lg-card-bg: rgba(244, 249, 255, 0.68);
+  --lg-shadow: 0 4px 14px rgba(15, 35, 65, 0.08);
+}
+
+:root.dark[data-vso-glass="1"] {
+  --lg-edge: rgba(255, 255, 255, 0.22);
+  --lg-rim: rgba(255, 255, 255, 0.12);
+  --lg-card-bg: rgba(22, 31, 46, 0.56);
+  --lg-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+}
+
+:root[data-vso-glass="1"] [data-slot="scroll-area-viewport"] .rounded-lg.shadow-md {
+  box-shadow:
+    0 3px 10px rgba(15, 25, 45, 0.14),
+    0 0 0 1px var(--lg-rim) !important;
+}
+
+:root[data-vso-glass="1"] .bg-card,
+:root[data-vso-glass="1"] .bg-card\/\[calc\(var\(--glass-opacity\)\/2\)\] {
+  background-color: var(--lg-card-bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--lg-rim) !important;
+  box-shadow:
+    inset 0 1px 0 0 var(--lg-edge),
+    var(--lg-shadow) !important;
+}
+
+:root[data-vso-glass="1"] [role="dialog"],
+:root[data-vso-glass="1"] [data-radix-popper-content-wrapper] > div,
+:root[data-vso-glass="1"] .bg-popover,
+:root[data-vso-glass="1"] .bg-popover\/\(--glass-opacity\) {
+  backdrop-filter: blur(18px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(155%) !important;
+  border: 1px solid var(--lg-rim) !important;
+  box-shadow:
+    inset 0 1px 0 0 var(--lg-edge),
+    0 12px 28px rgba(0, 0, 0, 0.26) !important;
+}
+
+:root[data-vso-glass="1"] button.bg-primary,
+:root[data-vso-glass="1"] button[data-variant="default"] {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.38),
+    0 4px 12px color-mix(in srgb, var(--primary) 30%, transparent) !important;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+:root[data-vso-glass="1"] button.bg-primary:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
